@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ครูแมววิ่งเก็บคำ: a หรือ an? | ใบงานเล่นรู้</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F9F3E5;
+      --teal: #1F4D57;
+      --teal-dark: #14333A;
+      --coral: #C24E32;
+      --gold: #F4D37A;
+      --gold-dark: #B6862A;
+      --sage: #3E6C5C;
+      --ink: #241F1C;
+      --muted: #5C5046;
+      --card: #FFFDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-paper);
+      font-family: "Noto Sans Thai", "Noto Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      max-height: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #DDF0F2;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(31, 77, 87, 0.16);
+    }
+
+    /* Top HUD */
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(255, 253, 248, 0.96);
+      border: 2px solid var(--teal);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      line-height: 1.2;
+    }
+
+    .sound-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      background: rgba(255, 253, 248, 0.96);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+    }
+
+    /* Floating Word Prompt Card */
+    .word-card {
+      background: rgba(255, 253, 248, 0.98);
+      border: 2.5px solid var(--teal);
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 0 rgba(31, 77, 87, 0.18);
+      pointer-events: auto;
+    }
+
+    .word-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .word-emoji {
+      font-size: 32px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .word-main {
+      font-family: "Noto Sans", "Noto Sans Thai", sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      line-height: 1.15;
+    }
+
+    .word-main span.blank {
+      color: var(--coral);
+      border-bottom: 2.5px dashed var(--coral);
+      padding: 0 5px;
+      margin-right: 5px;
+    }
+
+    .word-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .listen-btn {
+      border: 2px solid var(--teal);
+      background: #E8F3F5;
+      color: var(--teal);
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    /* Game Canvas */
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Feedback Toast */
+    .toast {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 146px;
+      background: rgba(255, 253, 248, 0.98);
+      border: 2.5px solid var(--sage);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.ok {
+      border-color: var(--sage);
+      background: #EAF6EF;
+      color: #214B3C;
+    }
+
+    .toast.tip {
+      border-color: var(--coral);
+      background: #FDF3DC;
+      color: #5C2B18;
+    }
+
+    /* Bottom Touch Controls */
+    .controls {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .ctrl-btn {
+      min-height: 62px;
+      border-radius: 16px;
+      border: 2.5px solid var(--teal-dark);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 rgba(20, 51, 58, 0.4);
+      transition: transform 0.08s ease;
+    }
+
+    .ctrl-btn.left {
+      background: var(--teal);
+    }
+
+    .ctrl-btn.right {
+      background: var(--coral);
+      border-color: #7D2C18;
+      box-shadow: 0 4px 0 rgba(125, 44, 24, 0.4);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(3px);
+    }
+
+    /* Start & End Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(249, 243, 229, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 18px;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .card-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 2.5px solid var(--teal);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 5px 0 rgba(31, 77, 87, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #FDF5DC;
+      border: 1.5px solid var(--gold-dark);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 0;
+      line-height: 1.28;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .mini-rules {
+      width: 100%;
+      background: #E8F3F5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .speed-group {
+      width: 100%;
+      text-align: left;
+    }
+
+    .speed-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .speed-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .speed-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid #C6D5D7;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      border-color: var(--teal);
+      background: #E8F3F5;
+      color: var(--teal);
+    }
+
+    .talk-box {
+      width: 100%;
+      background: #FDF5DC;
+      border: 1.5px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      text-align: left;
+      line-height: 1.55;
+    }
+
+    .big-btn {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 14px;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 18.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--teal-dark);
+    }
+
+    .big-btn:active {
+      transform: translateY(2px);
+    }
+
+    .tiny-foot {
+      font-size: 12px;
+      color: #6B5D52;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HUD -->
+    <div class="hud" id="hud" style="display:none;">
+      <div class="hud-row">
+        <div class="badge" id="progressBadge">⭐ 0 / 6</div>
+        <div class="badge" id="questionBadge">ข้อ 1 / 6</div>
+        <button class="sound-btn" id="soundBtn" type="button" onclick="toggleSound()" aria-label="เปิดปิดเสียง">🔊</button>
+      </div>
+      <div class="word-card">
+        <div class="word-left">
+          <div class="word-emoji" id="wordEmoji">🐶</div>
+          <div>
+            <div class="word-main"><span class="blank">?</span><span id="wordText">dog</span></div>
+            <div class="word-sub" id="wordSub">ด็อก (สุนัข)</div>
+          </div>
+        </div>
+        <button class="listen-btn" type="button" onclick="speakCurrent()">🔈 ฟังเสียง</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 2.5D Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Touch Controls -->
+    <div class="controls" id="controls" style="display:none;">
+      <button class="ctrl-btn left" type="button" onclick="setLane(0)">◀ ซ้าย (a)</button>
+      <button class="ctrl-btn right" type="button" onclick="setLane(1)">ขวา (an) ▶</button>
+    </div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="startOverlay">
+      <div class="card-box">
+        <span class="pill">เกมที่ 2 · วิ่งเก็บคำ (แจกฟรีคู่ใบงาน)</span>
+        <div style="font-size:52px; line-height:1;">🐱👓</div>
+        <h1 class="title">ครูแมววิ่งเก็บคำ<br />a หรือ an ดีนะ?</h1>
+        <p class="desc">พาน้องแมววิ่งเข้าประตูคำตอบที่ถูกครับ กดปุ่ม <strong>ซ้าย / ขวา</strong> แตะถนน หรือกดลูกศรคีย์บอร์ดได้เลยครับ</p>
+        <div class="mini-rules">
+          <div>• <strong>ประตูซ้าย (a):</strong> ขึ้นต้นเสียงพยัญชนะ (เช่น ด, บ, ย)</div>
+          <div>• <strong>ประตูขวา (an):</strong> ขึ้นต้นเสียงสระ (เช่น เอ, อิ, แอ, ออ)</div>
+          <div>• <strong>ไม่มีแพ้ ไม่จับเวลา</strong> — พลาดแล้วมีคำใบ้ให้ลองใหม่ทันทีครับ</div>
+        </div>
+        <div class="speed-group">
+          <div class="speed-label">เลือกความเร็วในการวิ่ง:</div>
+          <div class="speed-row">
+            <button class="speed-btn" id="spdSlow" type="button" onclick="setSpeed('slow')">🐢 ช้า</button>
+            <button class="speed-btn active" id="spdNormal" type="button" onclick="setSpeed('normal')">🐱 กลาง</button>
+            <button class="speed-btn" id="spdFast" type="button" onclick="setSpeed('fast')">🚀 เร็ว</button>
+          </div>
+        </div>
+        <button class="big-btn" type="button" onclick="startGame()">▶ เริ่มวิ่งเลยครับ!</button>
+        <div class="tiny-foot">© ใบงานเล่นรู้ สื่อการเรียนรู้เด็ก</div>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="card-box">
+        <span class="pill">เยี่ยมมากครับ! ครบ 6 ดาว ⭐</span>
+        <div style="font-size:52px; line-height:1;">🎉🐱✨</div>
+        <h2 class="title">ครูแมวเข้าเส้นชัยแล้วครับ!</h2>
+        <p class="desc" id="endSummary">เก่งมากครับ แยกเสียง <strong>a</strong> กับ <strong>an</strong> ได้ครบทั้ง 6 คำเลย!</p>
+        <div class="mini-rules">
+          <div><strong>ทริคจำกลับบ้าน:</strong> ฟัง <strong>“เสียงแรกที่ออกเสียง”</strong> ไม่ดูแค่ตัวอักษรนะครับ</div>
+          <div>• <strong>a uniform</strong> (ขึ้นต้นตัว u แต่ออกเสียง “ยู” → ใช้ a)</div>
+          <div>• <strong>an umbrella</strong> (ขึ้นต้นตัว u แต่ออกเสียง “อัม” → ใช้ an)</div>
+        </div>
+        <div class="talk-box">
+          <strong>ชวนคุยต่อที่บ้าน:</strong> ลองมองรอบห้องหาของที่ใช้ <strong>a</strong> และ <strong>an</strong> ผลัดกันทายกับคุณพ่อคุณแม่คนละ 2 ชิ้นได้เลยครับ!
+        </div>
+        <button class="big-btn" type="button" onclick="startGame()">วิ่งอีกรอบครับ ↻</button>
+        <button class="speed-btn" style="width:100%;" type="button" onclick="backToStart()">กลับไปเปลี่ยนความเร็ว</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Verified dataset: answer is strictly determined by INITIAL SPOKEN SOUND (IPA), not spelling.
+    // lane 0 = "a" (consonant sound), lane 1 = "an" (vowel sound)
+    var ITEMS = [
+      {
+        word: "dog",
+        article: "a",
+        answer: 0,
+        ipa: "/dɒɡ/",
+        emoji: "🐶",
+        pron: "ด็อก (สุนัข)",
+        ok: "เก่งมากครับ! a dog (ขึ้นต้นเสียงพยัญชนะ “ด”)",
+        tip: "คำว่า dog อ่านว่า “ด็อก” (เสียงพยัญชนะ ด) — วิ่งเข้าประตู a นะครับ!"
+      },
+      {
+        word: "egg",
+        article: "an",
+        answer: 1,
+        ipa: "/eɡ/",
+        emoji: "🥚",
+        pron: "เอ็ก (ไข่)",
+        ok: "ใช่เลยครับ! an egg (ขึ้นต้นเสียงสระ “เอ”)",
+        tip: "คำว่า egg อ่านว่า “เอ็ก” (เสียงสระ) — วิ่งเข้าประตู an นะครับ!"
+      },
+      {
+        word: "book",
+        article: "a",
+        answer: 0,
+        ipa: "/bʊk/",
+        emoji: "📘",
+        pron: "บุ๊ก (หนังสือ)",
+        ok: "เยี่ยมเลยครับ! a book (ขึ้นต้นเสียงพยัญชนะ “บ”)",
+        tip: "คำว่า book อ่านว่า “บุ๊ก” (เสียงพยัญชนะ บ) — วิ่งเข้าประตู a นะครับ!"
+      },
+      {
+        word: "elephant",
+        article: "an",
+        answer: 1,
+        ipa: "/ˈel.ɪ.fənt/",
+        emoji: "🐘",
+        pron: "เอ-เล-เฟินท์ (ช้าง)",
+        ok: "เป๊ะครับ! an elephant (ขึ้นต้นเสียงสระ “เอ”)",
+        tip: "คำว่า elephant อ่านว่า “เอ-เล-เฟินท์” (เสียงสระ) — วิ่งเข้าประตู an นะครับ!"
+      },
+      {
+        word: "eraser",
+        article: "an",
+        answer: 1,
+        ipa: "/ɪˈreɪ.sər/",
+        emoji: "🧽",
+        pron: "อิ-เร-เซอร์ (ยางลบ)",
+        ok: "สุดยอดครับ! an eraser (ขึ้นต้นเสียงสระ “อิ”)",
+        tip: "คำว่า eraser อ่านว่า “อิ-เร-เซอร์” (เสียงสระ) — วิ่งเข้าประตู an นะครับ!"
+      },
+      {
+        word: "uniform",
+        article: "a",
+        answer: 0,
+        ipa: "/ˈjuː.nɪ.fɔːrm/",
+        emoji: "👕",
+        pron: "ยู-นิ-ฟอร์ม (ชุดนักเรียน) · เสียง “ยู”!",
+        ok: "เก่งที่สุดครับ! a uniform (เสียงแรก “ยู” เป็นเสียงพยัญชนะ)",
+        tip: "จุดพลิกล็อกครับ! uniform ขึ้นต้นตัว u แต่อ่านว่า “ยู” (เสียงพยัญชนะ ย) — เข้าประตู a นะครับ!"
+      }
+    ];
+
+    var SPEEDS = {
+      slow: 0.19,    // ~5.1 sec per gate (great for อ.3–ป.1)
+      normal: 0.255, // ~3.8 sec per gate (balanced)
+      fast: 0.34     // ~2.8 sec per gate (lively arcade feel)
+    };
+
+    var canvas = document.getElementById("gameCanvas");
+    var ctx = canvas.getContext("2d");
+
+    var state = "start"; // start, playing, pauseFeedback, end
+    var idx = 0;
+    var stars = 0;
+    var firstTry = 0;
+    var hadMiss = false;
+
+    var playerLane = 0; // 0 = left (a), 1 = right (an)
+    var playerX = -0.52;
+    var roadScroll = 0;
+    var gateZ = 0.0;
+    var speedMode = "normal";
+    var gateSpeed = SPEEDS.normal;
+    var catBounce = 0;
+    var catHop = 0;
+    var pauseTimer = 0;
+    var pendingAdvance = false;
+    var playCount = 0;
+    var activeItems = ITEMS.slice();
+    var particles = [];
+    var clouds = [
+      { x: 0.2, y: 0.14, s: 1.0 },
+      { x: 0.78, y: 0.19, s: 0.85 },
+      { x: 0.48, y: 0.09, s: 0.7 }
+    ];
+
+    var soundOn = true;
+    var audioCtx = null;
+
+    function resize() {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(400, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          var p = audioCtx.resume();
+          if (p && p.catch) p.catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        var now = audioCtx.currentTime;
+        var seq = type === "step" ? [420]
+          : type === "ok" ? [523, 659, 784]
+          : type === "win" ? [523, 659, 784, 1046]
+          : [310, 260];
+        seq.forEach(function(freq, i) {
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = type === "tip" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          g.gain.setValueAtTime(0.001, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(type === "step" ? 0.04 : 0.11, now + i * 0.07 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + (type === "step" ? 0.09 : 0.25));
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    function speakText(txt) {
+      if (!soundOn) return;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = "en-US";
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function speakCurrent() {
+      ensureAudio();
+      if (activeItems[idx]) speakText(activeItems[idx].word);
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+    }
+
+    function setSpeed(mode) {
+      if (!SPEEDS[mode]) return;
+      speedMode = mode;
+      gateSpeed = SPEEDS[mode];
+      document.getElementById("spdSlow").classList.toggle("active", mode === "slow");
+      document.getElementById("spdNormal").classList.toggle("active", mode === "normal");
+      document.getElementById("spdFast").classList.toggle("active", mode === "fast");
+    }
+
+    function showToast(msg, kind) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + kind;
+    }
+
+    function hideToast() {
+      var el = document.getElementById("toast");
+      el.className = "toast";
+    }
+
+    function updateWordCard() {
+      var item = activeItems[idx];
+      document.getElementById("progressBadge").textContent = "⭐ " + stars + " / " + activeItems.length;
+      document.getElementById("questionBadge").textContent = "ข้อ " + (idx + 1) + " / " + activeItems.length;
+      document.getElementById("wordEmoji").textContent = item.emoji;
+      document.getElementById("wordText").textContent = item.word;
+      document.getElementById("wordSub").textContent = item.pron;
+    }
+
+    function setLane(lane) {
+      if (state !== "playing") return;
+      ensureAudio();
+      if (playerLane !== lane) {
+        playerLane = lane;
+        playTone("step");
+      }
+    }
+
+    function spawnBurst(x, y, color) {
+      for (var i = 0; i < 18; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 70 + Math.random() * 170;
+        particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          r: 4 + Math.random() * 5,
+          life: 0.75 + Math.random() * 0.35,
+          maxLife: 1.0,
+          color: i % 2 === 0 ? "#F4D37A" : color
+        });
+      }
+    }
+
+    function startGame() {
+      ensureAudio();
+      idx = 0;
+      stars = 0;
+      firstTry = 0;
+      hadMiss = false;
+      playerLane = 0;
+      playerX = -0.52;
+      gateZ = 0.0;
+      particles = [];
+      pendingAdvance = false;
+      pauseTimer = 0;
+      gateSpeed = SPEEDS[speedMode];
+      playCount++;
+      activeItems = ITEMS.slice();
+      if (playCount > 1) {
+        for (var k = activeItems.length - 1; k > 0; k--) {
+          var r = Math.floor(Math.random() * (k + 1));
+          var tmp = activeItems[k];
+          activeItems[k] = activeItems[r];
+          activeItems[r] = tmp;
+        }
+      }
+      state = "playing";
+
+      document.getElementById("startOverlay").classList.add("hidden");
+      document.getElementById("endOverlay").classList.add("hidden");
+      document.getElementById("hud").style.display = "flex";
+      document.getElementById("controls").style.display = "grid";
+      hideToast();
+      updateWordCard();
+    }
+
+    function backToStart() {
+      state = "start";
+      hideToast();
+      document.getElementById("hud").style.display = "none";
+      document.getElementById("controls").style.display = "none";
+      document.getElementById("endOverlay").classList.add("hidden");
+      document.getElementById("startOverlay").classList.remove("hidden");
+    }
+
+    // Keyboard & Canvas Tap
+    window.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setLane(0);
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setLane(1);
+    });
+
+    canvas.addEventListener("pointerdown", function(e) {
+      if (state !== "playing") return;
+      var rect = canvas.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      setLane(x < rect.width / 2 ? 0 : 1);
+    });
+
+    function drawCat(cx, cy, scale, hop, running) {
+      ctx.save();
+      ctx.translate(cx, cy - hop);
+      ctx.scale(scale, scale);
+
+      // Soft shadow on ground
+      ctx.save();
+      ctx.translate(0, hop);
+      ctx.fillStyle = "rgba(31,77,87,0.24)";
+      ctx.beginPath();
+      ctx.ellipse(0, 34, 34, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Running paws
+      var legSwing = Math.sin(running * 14) * 8;
+      ctx.fillStyle = "#E09753";
+      ctx.strokeStyle = "#5C3B22";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(-14, 24 + legSwing * 0.4, 9, 12, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(14, 24 - legSwing * 0.4, 9, 12, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Cozy cream sweater / body
+      ctx.fillStyle = "#FFF7EB";
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 26, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Teal scarf tail fluttering behind
+      ctx.fillStyle = "#1F4D57";
+      ctx.beginPath();
+      ctx.moveTo(-18, -6);
+      ctx.quadraticCurveTo(-34, -2 + Math.sin(running * 10) * 5, -28, 12);
+      ctx.lineTo(-14, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ears
+      ctx.fillStyle = "#E69E58";
+      ctx.beginPath();
+      ctx.moveTo(-22, -24); ctx.lineTo(-27, -46); ctx.lineTo(-8, -32);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(22, -24); ctx.lineTo(27, -46); ctx.lineTo(8, -32);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Head
+      ctx.fillStyle = "#F0B577";
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 28, 23, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Scarf collar
+      ctx.fillStyle = "#1F4D57";
+      ctx.beginPath();
+      ctx.roundRect(-21, -2, 42, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = "#C24E32";
+      ctx.beginPath();
+      ctx.roundRect(-6, -2, 12, 14, 4);
+      ctx.fill();
+
+      // Glasses
+      ctx.strokeStyle = "#241F1C";
+      ctx.lineWidth = 2.4;
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath(); ctx.arc(-11, -18, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(11, -18, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, -18); ctx.lineTo(3, -18); ctx.stroke();
+
+      // Eyes
+      ctx.fillStyle = "#241F1C";
+      ctx.beginPath(); ctx.arc(-11, -18, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(11, -18, 2.7, 0, Math.PI * 2); ctx.fill();
+
+      // Nose & smile
+      ctx.fillStyle = "#C24E32";
+      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(-3.5, -8); ctx.lineTo(3.5, -8); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#241F1C";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -6, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawScene(w, h) {
+      // Sky
+      var skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.42);
+      skyGrad.addColorStop(0, "#BFE2E6");
+      skyGrad.addColorStop(1, "#F9F3E5");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h * 0.45);
+
+      // Soft sun
+      ctx.fillStyle = "#FBE59E";
+      ctx.beginPath();
+      ctx.arc(w * 0.82, h * 0.22, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clouds
+      clouds.forEach(function(c) {
+        var cx = ((c.x * w + roadScroll * 8 * c.s) % (w + 120)) - 60;
+        var cy = c.y * h + 115;
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18 * c.s, 0, Math.PI * 2);
+        ctx.arc(cx + 18 * c.s, cy - 6 * c.s, 22 * c.s, 0, Math.PI * 2);
+        ctx.arc(cx + 38 * c.s, cy, 16 * c.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      var horizonY = h * 0.36;
+      var roadTopW = w * 0.22;
+      var roadBotW = w * 0.92;
+      var midX = w * 0.5;
+
+      // Ground
+      var grassGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      grassGrad.addColorStop(0, "#CFE3CE");
+      grassGrad.addColorStop(1, "#8CB89C");
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // 2.5D Perspective Road
+      ctx.fillStyle = "#F4EAD3";
+      ctx.beginPath();
+      ctx.moveTo(midX - roadTopW / 2, horizonY);
+      ctx.lineTo(midX + roadTopW / 2, horizonY);
+      ctx.lineTo(midX + roadBotW / 2, h);
+      ctx.lineTo(midX - roadBotW / 2, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Road Borders
+      ctx.strokeStyle = "#1F4D57";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(midX - roadTopW / 2, horizonY);
+      ctx.lineTo(midX - roadBotW / 2, h);
+      ctx.moveTo(midX + roadTopW / 2, horizonY);
+      ctx.lineTo(midX + roadBotW / 2, h);
+      ctx.stroke();
+
+      // Moving Center Divider
+      ctx.strokeStyle = "#C9B99B";
+      ctx.lineWidth = 4;
+      for (var i = 0; i < 8; i++) {
+        var t0 = ((i / 8) + roadScroll) % 1;
+        var t1 = Math.min(1, t0 + 0.06);
+        var p0 = t0 * t0;
+        var p1 = t1 * t1;
+        var y0 = horizonY + p0 * (h - horizonY);
+        var y1 = horizonY + p1 * (h - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(midX, y0);
+        ctx.lineTo(midX, y1);
+        ctx.stroke();
+      }
+
+      // Roadside Trees
+      for (var tr = 0; tr < 5; tr++) {
+        var z = ((tr / 5) + roadScroll) % 1;
+        var pz = Math.pow(z, 2.0);
+        var ty = horizonY + pz * (h - horizonY);
+        var rw = roadTopW + pz * (roadBotW - roadTopW);
+        var ts = 0.25 + pz * 1.1;
+        [-1, 1].forEach(function(side) {
+          var tx = midX + side * (rw * 0.5 + 32 * ts);
+          ctx.fillStyle = "#7D5436";
+          ctx.fillRect(tx - 4 * ts, ty - 16 * ts, 8 * ts, 18 * ts);
+          ctx.fillStyle = "#4D7E69";
+          ctx.beginPath();
+          ctx.arc(tx, ty - 26 * ts, 18 * ts, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Answer Gates (Left = a, Right = an)
+      var pg = Math.pow(gateZ, 1.85);
+      var gy = horizonY + pg * (h * 0.80 - horizonY);
+      var grw = roadTopW + pg * (roadBotW - roadTopW);
+      var gScale = 0.24 + pg * 0.92;
+      var gateW = grw * 0.44;
+      var gateH = 92 * gScale;
+
+      if (state === "playing" || state === "pauseFeedback") {
+        [
+          { lane: 0, label: "a", bg: "#1F4D57", rim: "#14333A" },
+          { lane: 1, label: "an", bg: "#C24E32", rim: "#7D2C18" }
+        ].forEach(function(g) {
+          var gx = midX + (g.lane === 0 ? -grw * 0.25 : grw * 0.25);
+          ctx.save();
+          // Shadow
+          ctx.fillStyle = "rgba(0,0,0,0.16)";
+          ctx.beginPath();
+          ctx.ellipse(gx, gy + 4, gateW * 0.52, 8 * gScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Gate Panel
+          ctx.fillStyle = g.bg;
+          ctx.strokeStyle = g.rim;
+          ctx.lineWidth = Math.max(2, 4 * gScale);
+          ctx.beginPath();
+          ctx.roundRect(gx - gateW / 2, gy - gateH, gateW, gateH, 16 * gScale);
+          ctx.fill();
+          ctx.stroke();
+
+          // Selected Highlight
+          if (playerLane === g.lane && state === "playing") {
+            ctx.strokeStyle = "#F4D37A";
+            ctx.lineWidth = Math.max(2, 4.5 * gScale);
+            ctx.beginPath();
+            ctx.roundRect(gx - gateW / 2 - 2, gy - gateH - 2, gateW + 4, gateH + 4, 18 * gScale);
+            ctx.stroke();
+          }
+
+          // Label Text
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "700 " + Math.max(12, Math.round(46 * gScale)) + "px 'Noto Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(g.label, gx, gy - gateH * 0.5);
+          ctx.restore();
+        });
+      }
+
+      // Draw Player Cat
+      var pRoadW = roadTopW + 0.80 * (roadBotW - roadTopW);
+      var catScreenX = midX + playerX * (pRoadW * 0.50);
+      var catScreenY = h * 0.78;
+      drawCat(catScreenX, catScreenY, 1.05, Math.abs(Math.sin(catBounce * 12)) * 8 + catHop, catBounce);
+
+      // Particles
+      particles.forEach(function(p) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    var lastTime = performance.now();
+    function loop(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var w = rect.width;
+      var h = rect.height;
+
+      if (state === "playing") {
+        var scrollFactor = speedMode === "slow" ? 0.65 : speedMode === "fast" ? 1.15 : 0.85;
+        roadScroll = (roadScroll + dt * scrollFactor) % 1;
+        catBounce += dt * (speedMode === "slow" ? 0.85 : speedMode === "fast" ? 1.2 : 1.0);
+        gateZ += dt * gateSpeed;
+
+        var targetX = playerLane === 0 ? -0.52 : 0.52;
+        playerX += (targetX - playerX) * Math.min(1, dt * 13);
+        catHop = Math.max(0, catHop - dt * 120);
+
+        if (gateZ >= 0.96) {
+          var item = activeItems[idx];
+          var catMidX = w * 0.5 + playerX * ((w * 0.22 + 0.80 * w * 0.70) * 0.50);
+          if (playerLane === item.answer) {
+            stars++;
+            if (!hadMiss) firstTry++;
+            catHop = 34;
+            spawnBurst(catMidX, h * 0.72, "#3E6C5C");
+            playTone("ok");
+            speakText(item.article + " " + item.word);
+            showToast("✅ " + item.ok, "ok");
+            updateWordCard();
+            pendingAdvance = true;
+            pauseTimer = 1.25;
+            state = "pauseFeedback";
+          } else {
+            hadMiss = true;
+            playTone("tip");
+            showToast("💡 " + item.tip, "tip");
+            pendingAdvance = false;
+            pauseTimer = 1.85;
+            state = "pauseFeedback";
+          }
+        }
+      } else if (state === "pauseFeedback") {
+        catHop = Math.max(0, catHop - dt * 90);
+        pauseTimer -= dt;
+        if (pauseTimer <= 0) {
+          hideToast();
+          if (pendingAdvance) {
+            if (idx < activeItems.length - 1) {
+              idx++;
+              hadMiss = false;
+              gateZ = 0.0;
+              updateWordCard();
+              state = "playing";
+            } else {
+              state = "end";
+              playTone("win");
+              document.getElementById("hud").style.display = "none";
+              document.getElementById("controls").style.display = "none";
+              document.getElementById("endOverlay").classList.remove("hidden");
+              document.getElementById("endSummary").innerHTML =
+                firstTry === activeItems.length
+                  ? "ว้าว! วิ่งเข้าถูกตั้งแต่ครั้งแรกครบทั้ง <strong>" + activeItems.length + " คำ</strong> เลยครับ!"
+                  : "น้องพาครูแมวเข้าเส้นชัยครบทั้ง <strong>" + activeItems.length + " คำ</strong> (ผ่านรอบแรก " + firstTry + " คำ) — เก่งมากครับ!";
+            }
+          } else {
+            gateZ = 0.0;
+            state = "playing";
+          }
+        }
+      } else {
+        roadScroll = (roadScroll + dt * 0.25) % 1;
+        catBounce += dt * 0.5;
+      }
+
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      drawScene(w, h);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
